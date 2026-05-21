@@ -1,0 +1,176 @@
+BL51 BANKED LINKER/LOCATER V6.22                                                        06/03/2025  16:13:04  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22, INVOKED BY:
+D:\MAYN\KEIL5\C51\BIN\BL51.EXE .\Objects\main.obj TO .\Objects\Uart PRINT (.\Listings\Uart.m51) RAMSIZE (256)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\main.obj (MAIN)
+  D:\MAYN\KEIL5\C51\LIB\C51S.LIB (?C_STARTUP)
+  D:\MAYN\KEIL5\C51\LIB\C51S.LIB (?C?CLDPTR)
+  D:\MAYN\KEIL5\C51\LIB\C51S.LIB (?C_INIT)
+
+
+LINK MAP OF MODULE:  .\Objects\Uart (MAIN)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     0003H     UNIT         _DATA_GROUP_
+            DATA    000BH     0001H     UNIT         ?DT?MAIN
+                    000CH     0014H                  *** GAP ***
+            BIT     0020H.0   0000H.2   UNIT         ?BI?MAIN
+                    0020H.2   0000H.6                *** GAP ***
+            IDATA   0021H     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+            CODE    0003H     0019H     UNIT         ?PR?UART_INIT?MAIN
+                    001CH     0007H                  *** GAP ***
+            CODE    0023H     0003H     ABSOLUTE     
+            CODE    0026H     008CH     UNIT         ?C_C51STARTUP
+            CODE    00B2H     002BH     UNIT         ?PR?MAIN?MAIN
+            CODE    00DDH     0025H     UNIT         ?PR?_SEND_STR?MAIN
+            CODE    0102H     0019H     UNIT         ?C?LIB_CODE
+            CODE    011BH     0012H     UNIT         ?PR?UART_ISR?MAIN
+            CODE    012DH     0012H     UNIT         ?CO?MAIN
+            CODE    013FH     0008H     UNIT         ?PR?_SEND_CHAR?MAIN
+            CODE    0147H     0008H     UNIT         ?C_INITSEG
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\Uart (MAIN)
+
+
+SEGMENT                          DATA_GROUP 
+  +--> CALLED SEGMENT          START    LENGTH
+----------------------------------------------
+?C_C51STARTUP                  -----    -----
+  +--> ?PR?MAIN?MAIN
+  +--> ?C_INITSEG
+
+?PR?MAIN?MAIN                  -----    -----
+  +--> ?PR?UART_INIT?MAIN
+  +--> ?CO?MAIN
+BL51 BANKED LINKER/LOCATER V6.22                                                      06/03/2025  16:13:04  PAGE 2
+
+
+  +--> ?PR?_SEND_STR?MAIN
+
+?PR?_SEND_STR?MAIN             0008H    0003H
+  +--> ?PR?_SEND_CHAR?MAIN
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\Uart (MAIN)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        MAIN
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  B:00A8H.7       PUBLIC        EA
+  C:011BH         PUBLIC        uart_ISR
+  B:00A8H.4       PUBLIC        ES
+  B:0098H.0       PUBLIC        RI
+  B:0098H.1       PUBLIC        TI
+  C:00B2H         PUBLIC        main
+  C:013FH         PUBLIC        _send_char
+  D:0099H         PUBLIC        SBUF
+  D:0087H         PUBLIC        PCON
+  D:0098H         PUBLIC        SCON
+  D:0089H         PUBLIC        TMOD
+  D:000BH         PUBLIC        received_char
+  D:008DH         PUBLIC        TH1
+  D:008BH         PUBLIC        TL1
+  C:0003H         PUBLIC        uart_init
+  B:0088H.6       PUBLIC        TR1
+  C:00DDH         PUBLIC        _send_str
+  B:0020H.0       PUBLIC        ready_to_send
+  B:0020H.1       PUBLIC        new_data_received
+  -------         PROC          UART_INIT
+  C:0003H         LINE#         86
+  C:0003H         LINE#         87
+  C:0003H         LINE#         88
+  C:0006H         LINE#         89
+  C:0009H         LINE#         91
+  C:000CH         LINE#         92
+  C:000FH         LINE#         94
+  C:0011H         LINE#         96
+  C:0014H         LINE#         97
+  C:0017H         LINE#         99
+  C:0019H         LINE#         100
+  C:001BH         LINE#         101
+  -------         ENDPROC       UART_INIT
+  -------         PROC          _SEND_CHAR
+  D:0007H         SYMBOL        c
+  C:013FH         LINE#         103
+  C:013FH         LINE#         104
+  C:013FH         LINE#         105
+  C:0142H         LINE#         106
+  C:0144H         LINE#         107
+  C:0146H         LINE#         108
+  -------         ENDPROC       _SEND_CHAR
+  -------         PROC          _SEND_STR
+BL51 BANKED LINKER/LOCATER V6.22                                                      06/03/2025  16:13:04  PAGE 3
+
+
+  D:0008H         SYMBOL        str
+  C:00DDH         LINE#         110
+  C:00E3H         LINE#         111
+  C:00E3H         LINE#         112
+  C:00EEH         LINE#         113
+  C:00EEH         LINE#         114
+  C:00FFH         LINE#         115
+  C:0101H         LINE#         116
+  -------         ENDPROC       _SEND_STR
+  -------         PROC          UART_ISR
+  C:011BH         LINE#         118
+  C:011BH         LINE#         120
+  C:011EH         LINE#         121
+  C:011EH         LINE#         122
+  C:0120H         LINE#         123
+  C:0123H         LINE#         124
+  C:0125H         LINE#         125
+  C:0125H         LINE#         126
+  C:0128H         LINE#         127
+  C:0128H         LINE#         128
+  C:012AH         LINE#         129
+  C:012CH         LINE#         130
+  C:012CH         LINE#         131
+  -------         ENDPROC       UART_ISR
+  -------         PROC          MAIN
+  C:00B2H         LINE#         133
+  C:00B2H         LINE#         134
+  C:00B2H         LINE#         135
+  C:00B5H         LINE#         137
+  C:00BDH         LINE#         139
+  C:00BDH         LINE#         140
+  C:00BDH         LINE#         141
+  C:00C0H         LINE#         142
+  C:00C0H         LINE#         143
+  C:00C2H         LINE#         144
+  C:00C7H         LINE#         145
+  C:00C7H         LINE#         146
+  C:00D0H         LINE#         147
+  C:00D2H         LINE#         149
+  C:00D2H         LINE#         150
+  C:00DBH         LINE#         151
+  C:00DBH         LINE#         152
+  C:00DBH         LINE#         153
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        MAIN
+
+  -------         MODULE        ?C?CLDPTR
+  C:0102H         PUBLIC        ?C?CLDPTR
+  -------         ENDMOD        ?C?CLDPTR
+
+Program Size: data=13.2 xdata=0 code=328
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

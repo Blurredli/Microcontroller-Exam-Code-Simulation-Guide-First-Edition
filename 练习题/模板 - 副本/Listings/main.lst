@@ -1,0 +1,53 @@
+C51 COMPILER V9.54   MAIN                                                                  05/31/2025 14:03:10 PAGE 1   
+
+
+C51 COMPILER V9.54, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: D:\Mayn\keil5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\m
+                    -ain.lst) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <REGX52.H>
+   2          
+   3          sbit WaveOut = P1^0;
+   4          unsigned int cnt = 0;
+   5          
+   6          void timer1_init()
+   7          {
+   8   1              TMOD &= 0x0f;
+   9   1              TMOD |= 0x20;
+  10   1              TH1 = -250;
+  11   1              TL1 = -250;             // 500us (6MHz)
+  12   1              
+  13   1              ET1 = 1;
+  14   1              TR1 = 1;
+  15   1              EA = 1;
+  16   1      }
+  17          
+  18          void main()
+  19          {
+  20   1              timer1_init();
+  21   1              while(1);
+  22   1      }
+  23          
+  24          void timer1_ISR() interrupt 3
+  25          {
+  26   1              if (cnt++ >= 5) cnt = 0;
+  27   1              WaveOut = (cnt < 2) ? 1 : 0; 
+  28   1      }
+  29          
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     81    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      2    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

@@ -1,0 +1,283 @@
+C51 COMPILER V9.54   MAIN                                                                  06/03/2025 16:13:03 PAGE 1   
+
+
+C51 COMPILER V9.54, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: D:\Mayn\keil5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\m
+                    -ain.lst) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          ///*************查询方式***************/
+   2          //#include <reg51.h>
+   3          
+   4          //#define FOSC 11059200UL // 晶振频率11.0592MHz
+   5          //#define BAUD 9600       // 波特率9600bps
+   6          //#define SMOD 1         // 波特率倍增控制（0或1）
+   7          
+   8          //#if SMOD == 1
+   9          //    #define TIMER_RELOAD (256 - 2 * (FOSC/12/32/BAUD))
+  10          //#else
+  11          //    #define TIMER_RELOAD (256 - (FOSC/12/32/BAUD))
+  12          //#endif
+  13          
+  14          //// 初始化串口
+  15          //void uart_init() {
+  16          //    // 设置波特率发生器
+  17          //    TMOD &= 0x0F;      // 清零定时器1模式
+  18          //    TMOD |= 0x20;      // 设置定时器1为8位自动重装模式
+  19          //    TH1 = TIMER_RELOAD; // 波特率常数
+  20          //    TL1 = TIMER_RELOAD; // 初始值
+  21          //    TR1 = 1;           // 启动定时器1
+  22          //    
+  23          //    // 设置串口模式
+  24          //    SCON = 0x50;       // 模式1 (8位UART), 允许接收
+  25          //    PCON |= 0x80;      // 设置SMOD=1(波特率倍增)
+  26          //}
+  27          
+  28          //// 发送一个字符
+  29          //void uart_send_char(const char c) {
+  30          //    SBUF = c;          // 写入发送缓冲区
+  31          //    while(!TI);        // 等待发送完成                等待TI变成1
+  32          //    TI = 0;            // 清除发送标志
+  33          //}
+  34          
+  35          //// 发送字符串
+  36          //void uart_send_string(const char *str) {
+  37          //    while(*str) {
+  38          //        uart_send_char(*str++); // 发送每个字符
+  39          //    }
+  40          //}
+  41          
+  42          //// 接收一个字符
+  43          //char uart_receive_char() {
+  44          //    while(!RI);        // 等待接收完成                等待RI变成1
+  45          //    RI = 0;            // 清除接收标志
+  46          //    return SBUF;       // 返回接收到的字符
+  47          //}
+  48          
+  49          //// 主函数
+  50          //void main() {
+  51          //    // 初始化串口
+  52          //    uart_init();
+  53          //    
+  54          //    // 上电发送"Hello!"
+C51 COMPILER V9.54   MAIN                                                                  06/03/2025 16:13:03 PAGE 2   
+
+  55          //    uart_send_string("Hello!");
+  56          //    
+  57          //    while(1) {
+  58          //        char received = uart_receive_char(); // 接收字符
+  59          //        
+  60          //        // 判断字符并回复
+  61          //        if(received == 'K') {
+  62          //            uart_send_string("YES");
+  63          //        } else {
+  64          //            uart_send_string("NO");
+  65          //        }
+  66          //    }
+  67          //}
+  68          
+  69          
+  70          #include <REGX52.H>
+  71          
+  72          #define FOSC 11059200UL
+  73          #define BAUD 9600
+  74          #define SMOD 1
+  75          
+  76          #if SMOD == 1
+  77                  #define TIMER_RELOAD (256 - 2 * (FOSC/12/32/BAUD))
+  78          #else
+                      #define TIMER_RELOAD (256 - (FOSC/12/32/BAUD))
+              #endif
+  81          
+  82          volatile char received_char = 0;
+  83          volatile bit new_data_received = 0;
+  84          volatile bit ready_to_send = 1;
+  85          
+  86          void uart_init()
+  87          {
+  88   1              TMOD &= 0x0F;
+  89   1              TMOD |= 0x20;
+  90   1              
+  91   1              TH1 = TIMER_RELOAD;
+  92   1              TL1 = TIMER_RELOAD;
+  93   1              
+  94   1              TR1 = 1;
+  95   1              
+  96   1              SCON = 0x50;
+  97   1              PCON |= 0x80;
+  98   1              
+  99   1              ES = 1;
+ 100   1              EA = 1;
+ 101   1      }
+ 102          
+ 103          void send_char(const char c)
+ 104          {
+ 105   1              while(!ready_to_send);
+ 106   1              ready_to_send = 0;
+ 107   1              SBUF = c;
+ 108   1      }
+ 109          
+ 110          void send_str(const char *str)
+ 111          {
+ 112   1              while(*str)
+ 113   1              {
+ 114   2                      send_char(*str++);
+ 115   2              }
+ 116   1      }
+C51 COMPILER V9.54   MAIN                                                                  06/03/2025 16:13:03 PAGE 3   
+
+ 117          
+ 118          void uart_ISR() interrupt 4
+ 119          {
+ 120   1              if (RI)
+ 121   1              {
+ 122   2                      RI = 0;
+ 123   2                      received_char = SBUF;
+ 124   2                      new_data_received = 1;
+ 125   2              }
+ 126   1              if (TI)
+ 127   1              {
+ 128   2                      TI = 0;
+ 129   2                      ready_to_send = 1;
+ 130   2              }
+ 131   1      }
+ 132          
+ 133          void main()
+ 134          {
+ 135   1              uart_init();
+ 136   1              
+ 137   1              send_str("Hello!");
+ 138   1              
+ 139   1              while (1)
+ 140   1              {
+ 141   2                      if (new_data_received)
+ 142   2                      {
+ 143   3                              new_data_received = 0;
+ 144   3                              if(received_char == 'K')
+ 145   3                              {
+ 146   4                                      send_str("YES\n\r");
+ 147   4                              }
+ 148   3                              else
+ 149   3                              {
+ 150   4                                      send_str("NO\n\r");
+ 151   4                              }
+ 152   3                      }
+ 153   2              }
+ 154   1      }
+ 155          
+ 156          ///**************中断方式************************/
+ 157          //#include <reg51.h>
+ 158          
+ 159          //#define FOSC 11059200UL // 晶振频率11.0592MHz
+ 160          //#define BAUD 9600       // 波特率9600bps
+ 161          //#define SMOD 1
+ 162          
+ 163          //#if SMOD == 1
+ 164          //    #define TIMER_RELOAD (256 - 2 * (FOSC/12/32/BAUD))
+ 165          //#else
+ 166          //    #define TIMER_RELOAD (256 - (FOSC/12/32/BAUD))
+ 167          //#endif
+ 168          
+ 169          //// 共享变量
+ 170          //volatile char received_char = 0;    // 接收到的字符
+ 171          //volatile bit new_data_received = 0;  // 新数据接收标志
+ 172          //volatile bit ready_to_send = 1;     // 发送准备标志
+ 173          
+ 174          //// 初始化串口（中断方式）
+ 175          //void uart_init() {
+ 176          //    // 设置波特率发生器
+ 177          //    TMOD &= 0x0F;       // 清零定时器1模式
+ 178          //    TMOD |= 0x20;       // 设置定时器1为8位自动重装模式
+C51 COMPILER V9.54   MAIN                                                                  06/03/2025 16:13:03 PAGE 4   
+
+ 179          //    TH1 = TIMER_RELOAD;         // 11.0592MHz晶振下9600bps (250)
+ 180          //    TL1 = TIMER_RELOAD;         // 初始值
+ 181          //    TR1 = 1;            // 启动定时器1
+ 182          //    
+ 183          //    // 设置串口
+ 184          //    SCON = 0x50;        // 模式1 (8位UART), 允许接收
+ 185          //    PCON |= 0x80;       // 设置SMOD=1(波特率倍增)
+ 186          //    
+ 187          //    // 允许串口中断
+ 188          //    ES = 1;             // 允许串口中断
+ 189          //    EA = 1;             // 开启全局中断
+ 190          //}
+ 191          
+ 192          //// 发送一个字符（中断方式）
+ 193          //void uart_send_char(char c) 
+ 194          //{
+ 195          //    while(!ready_to_send); // 等待发送准备就绪
+ 196          //    ready_to_send = 0;     // 清除发送准备标志
+ 197          //    SBUF = c;             // 启动发送
+ 198          //}
+ 199          
+ 200          //// 发送字符串（中断方式）
+ 201          //void uart_send_string(const char *str) 
+ 202          //{
+ 203          //    while(*str) 
+ 204          //      {
+ 205          //        uart_send_char(*str++); // 发送每个字符
+ 206          //    }
+ 207          //}
+ 208          
+ 209          //// 串口中断服务程序
+ 210          //void uart_isr() interrupt 4 
+ 211          //{
+ 212          //    if(RI) 
+ 213          //      {                    // 接收中断
+ 214          //        RI = 0;                 // 清除接收标志
+ 215          //        received_char = SBUF;    // 保存接收到的字符
+ 216          //        new_data_received = 1;   // 设置新数据标志
+ 217          //    }
+ 218          //    if(TI) 
+ 219          //      {                    // 发送中断
+ 220          //        TI = 0;                 // 清除发送标志
+ 221          //        ready_to_send = 1;      // 设置发送准备标志
+ 222          //    }
+ 223          //}
+ 224          
+ 225          //// 主函数
+ 226          //void main() {
+ 227          //    // 初始化串口
+ 228          //    uart_init();
+ 229          //    
+ 230          //    // 上电发送"Hello!"（使用中断发送）
+ 231          //    uart_send_string("Hello!");
+ 232          //    
+ 233          //    while(1) {
+ 234          //        // 检查是否有新数据到达
+ 235          //        if(new_data_received) 
+ 236          //              {
+ 237          //            new_data_received = 0; // 清除标志
+ 238          //            
+ 239          //            // 判断字符并回复
+ 240          //            if(received_char == 'K') 
+C51 COMPILER V9.54   MAIN                                                                  06/03/2025 16:13:03 PAGE 5   
+
+ 241          //                      {
+ 242          //                uart_send_string("YES\n\r");
+ 243          //            } 
+ 244          //                      else 
+ 245          //                      {
+ 246          //                uart_send_string("NO\n\r");
+ 247          //            }
+ 248          //        }
+ 249          //    }
+ 250          //}
+ 251          
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    131    ----
+   CONSTANT SIZE    =     18    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      1       3
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      2    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

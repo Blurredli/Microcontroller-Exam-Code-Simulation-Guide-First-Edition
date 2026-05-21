@@ -1,0 +1,268 @@
+C51 COMPILER V9.54   MAIN                                                                  06/03/2025 15:30:59 PAGE 1   
+
+
+C51 COMPILER V9.54, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: D:\Mayn\keil5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\m
+                    -ain.lst) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          //#include <REGX52.H>
+   2          
+   3          //#define uchar unsigned char  // 定义 uchar 为 unsigned char 的简写
+   4          //#define DELAY -1000                    // 延时（us）
+   5          
+   6          //sbit KEY = P3^2;
+   7          
+   8          //// 共阴极数码管段码表，0~9，A~F，H，-（以编码顺序排列）
+   9          //uchar code seg_code[] = {
+  10          //    0x3F, // 0
+  11          //    0x06, // 1
+  12          //    0x5B, // 2
+  13          //    0x4F, // 3
+  14          //    0x66, // 4
+  15          //    0x6D, // 5
+  16          //    0x7D, // 6
+  17          //    0x07, // 7
+  18          //    0x7F, // 8
+  19          //    0x6F, // 9
+  20          //    0x73, // 10 = P  0111 0011
+  21          //    0x48, // 11 = '='0100    1000
+  22          //    0x76, // 12 = H（备用）
+  23          //    0x40, // 13 = '-'（备用）
+  24          //    0x00  // 14 = 空白
+  25          //};
+  26          
+  27          //// 两组需要显示的数据（数组中元素是 seg_code 的索引）
+  28          //uchar display1[4] = {1, 10, 2, 3};  
+  29          //uchar display2[4] = {11, 1, 2, 3};   
+  30          
+  31          //uchar current = 0;
+  32          //uchar disbuff[4];
+  33          
+  34          //void Delay_ms(unsigned int ms)
+  35          //{
+  36          //      unsigned int i, j;
+  37          //      
+  38          //      for (i = 0; i < ms; i++)
+  39          //              for (j = 0; j < 123; j++);
+  40          //}
+  41          
+  42          //void INT0_init()
+  43          //{
+  44          //      IT0 = 1;
+  45          //      EX0 = 1;
+  46          //}
+  47          
+  48          //void Timer0_init()
+  49          //{
+  50          //      TMOD |= 0x01;
+  51          //      
+  52          //      TH0 = DELAY >> 8;
+  53          //      TL0 = DELAY;
+  54          //      
+C51 COMPILER V9.54   MAIN                                                                  06/03/2025 15:30:59 PAGE 2   
+
+  55          //      ET0 = 1;
+  56          //      TR0 = 1;
+  57          //}
+  58          
+  59          //void update_display()
+  60          //{
+  61          //      uchar i;
+  62          //      
+  63          //      if (current == 0)
+  64          //      {
+  65          //              for(i = 0; i < 4; i++)
+  66          //                      disbuff[i] = seg_code[display1[i]];
+  67          //      }
+  68          //      else
+  69          //      {
+  70          //              for(i = 0; i < 4; i++)
+  71          //                      disbuff[i] = seg_code[display2[i]];
+  72          //      }
+  73          //}
+  74          
+  75          //void INT0_ISR() interrupt 0
+  76          //{
+  77          //      Delay_ms(10);
+  78          //      if(KEY == 0)
+  79          //      {
+  80          //              current = !current;
+  81          //              update_display();
+  82          //      }
+  83          //}
+  84          
+  85          //void Timer0_ISR() interrupt 1
+  86          //{
+  87          //      static uchar i;
+  88          //      
+  89          //      P0 = disbuff[i];
+  90          //      P1 |= 0xF0;
+  91          //      P1 &= ~(1 << (4+i));
+  92          //      
+  93          //      //!~!!!
+  94          //      if (++i >= 4)
+  95          //      {
+  96          //              i = 0;
+  97          //      }
+  98          //      
+  99          //      TH0 = DELAY >> 8;
+ 100          //      TL0 = DELAY;
+ 101          //}
+ 102          
+ 103          //void main()
+ 104          //{
+ 105          //      Timer0_init();
+ 106          //      INT0_init();
+ 107          //      
+ 108          //      EA = 1;
+ 109          //      
+ 110          //      update_display();
+ 111          //      
+ 112          //      while (1);
+ 113          //}
+ 114          
+ 115          
+ 116          #include <REGX52.H>  // 引入51单片机的寄存器定义头文件
+C51 COMPILER V9.54   MAIN                                                                  06/03/2025 15:30:59 PAGE 3   
+
+ 117          
+ 118          #define uchar unsigned char  // 定义 uchar 为 unsigned char 的简写
+ 119          #define DELAY -1000                      // 延时（us）
+ 120          
+ 121          sbit KEY = P3^2;  // 将P3.2定义为按键输入引脚（外部中断0）
+ 122          
+ 123          // 两组需要显示的数据（数组中元素是 seg_code 的索引）
+ 124          uchar display1[4] = {1, 10, 2, 3};  
+ 125          uchar display2[4] = {11, 1, 2, 3};   
+ 126          
+ 127          uchar current_display = 0;        // 当前显示内容的标志（0或1）
+ 128          uchar display_buff[4];            // 显示缓冲区，用于保存当前显示的段码
+ 129          
+ 130          // 共阴极数码管段码表，0~9，A~F，H，-（以编码顺序排列）
+ 131          uchar code seg_code[] = {
+ 132              0x3F, // 0
+ 133              0x06, // 1
+ 134              0x5B, // 2
+ 135              0x4F, // 3
+ 136              0x66, // 4
+ 137              0x6D, // 5
+ 138              0x7D, // 6
+ 139              0x07, // 7
+ 140              0x7F, // 8
+ 141              0x6F, // 9
+ 142              0x73, // 10 = P  0111 0011
+ 143              0x48, // 11 = '='0100    1000
+ 144              0x76, // 12 = H（备用）
+ 145              0x40, // 13 = '-'（备用）
+ 146              0x00  // 14 = 空白
+ 147          };
+ 148          
+ 149          // 延时函数：大约延时 ms 毫秒（不精确，仅用于消抖）
+ 150          void Delay_ms(unsigned int ms)
+ 151          {       
+ 152   1              unsigned int i, j;
+ 153   1              for (i = 0; i < ms; i++)
+ 154   1              {
+ 155   2                      for (j = 0; j < 123; j++);  // 内部空转延时
+ 156   2              }
+ 157   1      }
+ 158          
+ 159          // 初始化中断：只启用外部中断0（INT0）
+ 160          void init_interrupt()
+ 161          {
+ 162   1              EX0 = 1;  // 使能外部中断0
+ 163   1              IT0 = 1;  // 设置 INT0 为边沿触发（下降沿）
+ 164   1      }
+ 165          
+ 166          // 更新显示缓冲区的段码数据
+ 167          void update_display()
+ 168          {
+ 169   1              uchar i;
+ 170   1              if (current_display == 0)  // 若当前显示为第一组数据
+ 171   1              {
+ 172   2                      for (i = 0; i < 4; i++)
+ 173   2                      {
+ 174   3                              display_buff[i] = seg_code[display1[i]];  // 显示 display1 的段码
+ 175   3                      }
+ 176   2              }
+ 177   1              else  // 否则显示第二组数据
+ 178   1              {
+C51 COMPILER V9.54   MAIN                                                                  06/03/2025 15:30:59 PAGE 4   
+
+ 179   2                      for (i = 0; i < 4; i++)
+ 180   2                      {       
+ 181   3                              display_buff[i] = seg_code[display2[i]];
+ 182   3                      }
+ 183   2              }
+ 184   1      }
+ 185          
+ 186          // 外部中断0服务函数：切换显示数据，并消抖
+ 187          void external0_ISR(void) interrupt 0
+ 188          {
+ 189   1              /*      
+ 190   1              Delay_ms(10);
+ 191   1              if(KEY == 0)
+ 192   1              {
+ 193   1                      current = !current;
+ 194   1                      update_display();
+ 195   1              }*/
+ 196   1              current_display = !current_display;  // 切换显示标志（0/1）
+ 197   1              update_display();                    // 更新缓冲区
+ 198   1              Delay_ms(10);                        // 延时消抖
+ 199   1      }
+ 200          
+ 201          // 定时器0中断服务函数：扫描显示每一位数码管
+ 202          void timer0_ISR(void) interrupt 1
+ 203          {               
+ 204   1              static uchar i = 0;      // 静态变量，用于记录当前位数（0~3）
+ 205   1              P0 = display_buff[i];    // 将当前位的段码送入P0口（连接段选）
+ 206   1      
+ 207   1              P1 |= 0xF0;              // P1.4~P1.7先全部置高（关闭位选）
+ 208   1              P1 &= ~(1 << (4 + i));   // 仅将当前位拉低，实现位选
+ 209   1      
+ 210   1              if (++i >= 4)            // 下一位（0~3循环）
+ 211   1              {       
+ 212   2                      i = 0;
+ 213   2              }
+ 214   1      
+ 215   1              // 重载定时器初值，实现定时
+ 216   1              TH0 = DELAY >> 8;                                  // 设置定时初值（高8位）
+ 217   1              TL0 = DELAY;                       // 设置定时初值（低8位）
+ 218   1      }
+ 219          
+ 220          // 主函数
+ 221          void main()
+ 222          {
+ 223   1              TMOD = 0x01;               // 设置定时器0为模式1（16位定时器）
+ 224   1              TH0 = DELAY >> 8;                  // 设置定时初值（高8位）
+ 225   1              TL0 = DELAY;       // 设置定时初值（低8位）
+ 226   1              
+ 227   1              ET0 = 1;                   // 使能定时器0中断
+ 228   1              TR0 = 1;                   // 启动定时器0
+ 229   1              
+ 230   1              init_interrupt();          // 初始化外部中断
+ 231   1              EA = 1;                    // 全局中断使能
+ 232   1              
+ 233   1              update_display();          // 初始化显示缓冲区
+ 234   1              
+ 235   1              while(1);
+ 236   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    247    ----
+C51 COMPILER V9.54   MAIN                                                                  06/03/2025 15:30:59 PAGE 5   
+
+   CONSTANT SIZE    =     15    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     14    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

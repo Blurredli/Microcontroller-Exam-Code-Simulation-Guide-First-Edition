@@ -1,0 +1,181 @@
+BL51 BANKED LINKER/LOCATER V6.22                                                        06/03/2025  16:17:55  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22, INVOKED BY:
+D:\MAYN\KEIL5\C51\BIN\BL51.EXE .\Objects\STARTUP.obj, .\Objects\main.obj TO .\Objects\p2_1 PRINT (.\Listings\p2_1.m51) R
+>> AMSIZE (256)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\STARTUP.obj (?C_STARTUP)
+  .\Objects\main.obj (MAIN)
+  D:\MAYN\KEIL5\C51\LIB\C51S.LIB (?C_INIT)
+
+
+LINK MAP OF MODULE:  .\Objects\p2_1 (?C_STARTUP)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     000DH     UNIT         ?DT?MAIN
+                    0015H     000BH                  *** GAP ***
+            BIT     0020H.0   0000H.1   UNIT         ?BI?MAIN
+                    0020H.1   0000H.7                *** GAP ***
+            IDATA   0021H     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+            CODE    0003H     0003H     ABSOLUTE     
+            CODE    0006H     008CH     UNIT         ?C_C51STARTUP
+            CODE    0092H     0047H     UNIT         ?PR?INT0_ISR?MAIN
+            CODE    00D9H     0026H     UNIT         ?PR?MAIN?MAIN
+            CODE    00FFH     0020H     UNIT         ?PR?_DELAY_MS?MAIN
+            CODE    011FH     0016H     UNIT         ?C_INITSEG
+            CODE    0135H     0007H     UNIT         ?PR?INT0_INIT?MAIN
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\p2_1 (?C_STARTUP)
+
+
+SEGMENT
+  +--> CALLED SEGMENT
+---------------------
+?C_C51STARTUP
+  +--> ?PR?MAIN?MAIN
+  +--> ?C_INITSEG
+
+?PR?MAIN?MAIN
+  +--> ?PR?INT0_INIT?MAIN
+  +--> ?PR?_DELAY_MS?MAIN
+
+*** NEW ROOT ***************************************************
+
+?PR?INT0_ISR?MAIN
+  +--> ?PR?_DELAY_MS?MAIN
+BL51 BANKED LINKER/LOCATER V6.22                                                      06/03/2025  16:17:55  PAGE 2
+
+
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\p2_1 (?C_STARTUP)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        ?C_STARTUP
+  C:0006H         SEGMENT       ?C_C51STARTUP
+  I:0021H         SEGMENT       ?STACK
+  C:0000H         PUBLIC        ?C_STARTUP
+  D:00E0H         SYMBOL        ACC
+  D:00F0H         SYMBOL        B
+  D:0083H         SYMBOL        DPH
+  D:0082H         SYMBOL        DPL
+  N:0000H         SYMBOL        IBPSTACK
+  N:0100H         SYMBOL        IBPSTACKTOP
+  N:0080H         SYMBOL        IDATALEN
+  C:0009H         SYMBOL        IDATALOOP
+  N:0000H         SYMBOL        PBPSTACK
+  N:0100H         SYMBOL        PBPSTACKTOP
+  N:0000H         SYMBOL        PDATALEN
+  N:0000H         SYMBOL        PDATASTART
+  N:0000H         SYMBOL        PPAGE
+  N:0000H         SYMBOL        PPAGEENABLE
+  D:00A0H         SYMBOL        PPAGE_SFR
+  D:0081H         SYMBOL        SP
+  C:0006H         SYMBOL        STARTUP1
+  N:0000H         SYMBOL        XBPSTACK
+  N:0000H         SYMBOL        XBPSTACKTOP
+  N:0000H         SYMBOL        XDATALEN
+  N:0000H         SYMBOL        XDATASTART
+  C:0000H         LINE#         126
+  C:0006H         LINE#         133
+  C:0008H         LINE#         134
+  C:0009H         LINE#         135
+  C:000AH         LINE#         136
+  C:000CH         LINE#         185
+  C:000FH         LINE#         196
+  -------         ENDMOD        ?C_STARTUP
+
+  -------         MODULE        MAIN
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0090H         PUBLIC        P1
+  B:0020H.0       PUBLIC        running
+  B:00A8H.7       PUBLIC        EA
+  D:0008H         PUBLIC        led_patterns
+  C:0135H         PUBLIC        int0_init
+  B:00B0H.2       PUBLIC        INT0
+  D:000CH         PUBLIC        state
+  C:00D9H         PUBLIC        main
+  C:0092H         PUBLIC        int0_isr
+  B:00A8H.0       PUBLIC        EX0
+  B:0088H.0       PUBLIC        IT0
+  C:00FFH         PUBLIC        _delay_ms
+  D:000DH         PUBLIC        led_patterns_single
+BL51 BANKED LINKER/LOCATER V6.22                                                      06/03/2025  16:17:55  PAGE 3
+
+
+  -------         PROC          _DELAY_MS
+  D:0006H         SYMBOL        ms
+  -------         DO            
+  D:0004H         SYMBOL        i
+  D:0002H         SYMBOL        j
+  -------         ENDDO         
+  C:00FFH         LINE#         31
+  C:00FFH         LINE#         32
+  C:00FFH         LINE#         34
+  C:0109H         LINE#         35
+  C:011EH         LINE#         36
+  -------         ENDPROC       _DELAY_MS
+  -------         PROC          INT0_INIT
+  C:0135H         LINE#         39
+  C:0135H         LINE#         40
+  C:0135H         LINE#         41
+  C:0137H         LINE#         42
+  C:0139H         LINE#         43
+  C:013BH         LINE#         44
+  -------         ENDPROC       INT0_INIT
+  -------         PROC          INT0_ISR
+  C:0092H         LINE#         47
+  C:00A7H         LINE#         49
+  C:00AEH         LINE#         50
+  C:00B1H         LINE#         51
+  C:00B1H         LINE#         52
+  C:00B3H         LINE#         54
+  C:00B6H         LINE#         55
+  C:00B6H         LINE#         56
+  C:00BEH         LINE#         57
+  C:00C0H         LINE#         59
+  C:00C0H         LINE#         60
+  C:00C3H         LINE#         61
+  C:00C3H         LINE#         62
+  C:00C3H         LINE#         64
+  C:00C6H         LINE#         65
+  -------         ENDPROC       INT0_ISR
+  -------         PROC          MAIN
+  C:00D9H         LINE#         67
+  C:00D9H         LINE#         68
+  C:00D9H         LINE#         70
+  C:00DCH         LINE#         73
+  C:00DFH         LINE#         74
+  C:00E6H         LINE#         77
+  C:00E6H         LINE#         78
+  C:00E6H         LINE#         79
+  C:00E9H         LINE#         80
+  C:00E9H         LINE#         82
+  C:00F0H         LINE#         83
+  C:00F6H         LINE#         84
+  C:00F6H         LINE#         87
+  C:00FDH         LINE#         88
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        MAIN
+
+Program Size: data=22.1 xdata=0 code=316
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)
